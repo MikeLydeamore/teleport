@@ -8,7 +8,7 @@ This is useful for syncing docs, examples, or other shared resources across repo
 
 ## Usage
 
-In your workflow, call this action:
+In your workflow, use this code to create a GitHub action called teleport.yml:
 
 ```yaml
 name: Teleport
@@ -28,6 +28,8 @@ jobs:
           token: ${{ secrets.CROSS_REPO_PAT }}
 ```
 
+You will need to change the `target_repo`, `target_path`, `source_path`.
+
 ---
 
 ## Inputs
@@ -43,7 +45,7 @@ jobs:
 
 ## Token requirements
 
-You must create a **Personal Access Token** and store it as a secret in the **caller repo**.
+The last line, `token:`, is about your **Personal Access Token**. It needs to be created and stored as a secret in the **caller repo**.
 
 - **Fine-grained PAT (recommended)**  
   - Target repo → `Contents: Read & Write`  
@@ -51,7 +53,7 @@ You must create a **Personal Access Token** and store it as a secret in the **ca
 - **Classic PAT**  
   - Scope: `repo`
 
-Then reference it in your workflow like:
+Then reference it in your workflow exactly like:
 
 ```yaml
 token: ${{ secrets.CROSS_REPO_PAT }}
@@ -73,7 +75,7 @@ This action needs a **Personal Access Token (PAT)** with permission to write to 
   - **Classic:**
     - Select the `repo` scope (covers read/write access to repos).
 
-Copy the token somewhere safe — you’ll only see it once.
+Copy the token somewhere safe — you’ll only see it once. If you forget it, you can regenerate and copy as needed.
 
 ---
 
@@ -96,8 +98,8 @@ jobs:
       - uses: MikeLydeamore/teleport-action@v1
         with:
           target_repo: "OWNER/TARGET_REPO"
-          target_path: "some/dir"
-          source_path: "docs"
+          target_path: "path/in/target"
+          source_path: "path/in/source"
           token: ${{ secrets.CROSS_REPO_PAT }}
 ```
 
@@ -137,7 +139,28 @@ If multiple repos in your org need this action:
 
 ---
 
-## Example: Nightly sync
+## Common modifications to the teleport.yml
+
+### Example: Run the copy on a push to the source
+
+```yaml
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: MikeLydeamore/teleport-action@v1
+        with:
+          target_repo: "MikeLydeamore/sandbox"
+          target_path: "test_target"
+          source_path: "test"
+          token: ${{ secrets.CROSS_REPO_PAT }}
+```
+
+### Example: Run the copy in a nightly sync
 
 Run every night at 01:15 UTC:
 
